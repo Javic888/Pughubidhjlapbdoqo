@@ -1,0 +1,776 @@
+--[[
+    Pugs Op Gui V1
+    LocalScript - Roblox Studio
+    UI local de personalizacion y edicion visual.
+    No modifica otros jugadores, servidores ni mecanicas del juego.
+
+    Instalacion:
+    1. En Roblox Studio, crea un LocalScript dentro de StarterPlayer > StarterPlayerScripts.
+    2. Pega este codigo.
+    3. Ejecuta Play.
+    Atajo PC: RightShift. En movil usa el boton flotante.
+]]
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local GUI_NAME = "PugsOpGuiV1"
+local old = playerGui:FindFirstChild(GUI_NAME)
+if old then old:Destroy() end
+
+local COLORS = {
+    background = Color3.fromRGB(10, 16, 30),
+    panel = Color3.fromRGB(16, 27, 48),
+    panel2 = Color3.fromRGB(22, 37, 63),
+    accent = Color3.fromRGB(55, 130, 255),
+    accent2 = Color3.fromRGB(35, 95, 205),
+    text = Color3.fromRGB(235, 242, 255),
+    muted = Color3.fromRGB(145, 163, 190),
+    success = Color3.fromRGB(70, 205, 145),
+    danger = Color3.fromRGB(235, 90, 100),
+}
+
+local settings = {
+    scale = 1,
+    transparency = 0,
+    animations = true,
+    sounds = true,
+    compact = false,
+    accent = COLORS.accent,
+}
+
+local function create(class, props, parent)
+    local obj = Instance.new(class)
+    for k, v in pairs(props or {}) do
+        obj[k] = v
+    end
+    obj.Parent = parent
+    return obj
+end
+
+local function corner(parent, radius)
+    create("UICorner", {CornerRadius = UDim.new(0, radius or 10)}, parent)
+end
+
+local function stroke(parent, color, transparency)
+    create("UIStroke", {
+        Color = color or COLORS.accent,
+        Transparency = transparency or 0.65,
+        Thickness = 1,
+    }, parent)
+end
+
+local function tween(obj, info, props)
+    local t = TweenService:Create(obj, info, props)
+    t:Play()
+    return t
+end
+
+local gui = create("ScreenGui", {
+    Name = GUI_NAME,
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, playerGui)
+
+local main = create("Frame", {
+    Name = "Main",
+    Size = UDim2.fromOffset(760, 500),
+    Position = UDim2.new(0.5, -380, 0.5, -250),
+    BackgroundColor3 = COLORS.background,
+    BackgroundTransparency = settings.transparency,
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+}, gui)
+corner(main, 16)
+stroke(main, COLORS.accent, 0.35)
+
+local scale = create("UIScale", {Scale = settings.scale}, main)
+
+local top = create("Frame", {
+    Name = "Topbar",
+    Size = UDim2.new(1, 0, 0, 58),
+    BackgroundColor3 = COLORS.panel,
+    BorderSizePixel = 0,
+}, main)
+corner(top, 16)
+
+local topFix = create("Frame", {
+    Size = UDim2.new(1, 0, 0, 18),
+    Position = UDim2.new(0, 0, 1, -18),
+    BackgroundColor3 = COLORS.panel,
+    BorderSizePixel = 0,
+}, top)
+
+local title = create("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.fromOffset(20, 7),
+    Size = UDim2.new(0, 260, 0, 25),
+    Font = Enum.Font.GothamBold,
+    Text = "PUGS OP GUI",
+    TextColor3 = COLORS.text,
+    TextSize = 18,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, top)
+
+local subtitle = create("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.fromOffset(21, 32),
+    Size = UDim2.new(0, 260, 0, 16),
+    Font = Enum.Font.Gotham,
+    Text = "UNIVERSAL CLIENT INTERFACE  •  V1",
+    TextColor3 = COLORS.muted,
+    TextSize = 9,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, top)
+
+local status = create("TextLabel", {
+    BackgroundTransparency = 1,
+    AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -100, 0.5, 0),
+    Size = UDim2.fromOffset(150, 24),
+    Font = Enum.Font.GothamMedium,
+    Text = "●  LOCAL UI",
+    TextColor3 = COLORS.success,
+    TextSize = 11,
+    TextXAlignment = Enum.TextXAlignment.Right,
+}, top)
+
+local minimize = create("TextButton", {
+    Size = UDim2.fromOffset(34, 30),
+    Position = UDim2.new(1, -80, 0, 14),
+    BackgroundColor3 = COLORS.panel2,
+    Text = "—",
+    TextColor3 = COLORS.text,
+    Font = Enum.Font.GothamBold,
+    TextSize = 16,
+    AutoButtonColor = false,
+}, top)
+corner(minimize, 8)
+
+local close = create("TextButton", {
+    Size = UDim2.fromOffset(34, 30),
+    Position = UDim2.new(1, -40, 0, 14),
+    BackgroundColor3 = Color3.fromRGB(105, 38, 52),
+    Text = "×",
+    TextColor3 = COLORS.text,
+    Font = Enum.Font.GothamBold,
+    TextSize = 20,
+    AutoButtonColor = false,
+}, top)
+corner(close, 8)
+
+local sidebar = create("Frame", {
+    Name = "Sidebar",
+    Position = UDim2.fromOffset(12, 70),
+    Size = UDim2.new(0, 174, 1, -82),
+    BackgroundColor3 = COLORS.panel,
+    BorderSizePixel = 0,
+}, main)
+corner(sidebar, 12)
+
+local navLayout = create("UIListLayout", {
+    Padding = UDim.new(0, 6),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+}, sidebar)
+create("UIPadding", {
+    PaddingTop = UDim.new(0, 12),
+    PaddingLeft = UDim.new(0, 9),
+    PaddingRight = UDim.new(0, 9),
+}, sidebar)
+
+local content = create("Frame", {
+    Name = "Content",
+    Position = UDim2.fromOffset(198, 70),
+    Size = UDim2.new(1, -210, 1, -82),
+    BackgroundColor3 = COLORS.panel,
+    BorderSizePixel = 0,
+}, main)
+corner(content, 12)
+
+local pageTitle = create("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.fromOffset(18, 13),
+    Size = UDim2.new(1, -36, 0, 30),
+    Font = Enum.Font.GothamBold,
+    Text = "Principal",
+    TextColor3 = COLORS.text,
+    TextSize = 19,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, content)
+
+local pageDescription = create("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.fromOffset(18, 43),
+    Size = UDim2.new(1, -36, 0, 22),
+    Font = Enum.Font.Gotham,
+    Text = "Panel de control de la interfaz.",
+    TextColor3 = COLORS.muted,
+    TextSize = 11,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, content)
+
+local pageBody = create("ScrollingFrame", {
+    Position = UDim2.fromOffset(14, 74),
+    Size = UDim2.new(1, -28, 1, -88),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 4,
+    ScrollBarImageColor3 = COLORS.accent,
+    CanvasSize = UDim2.new(),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+}, content)
+create("UIListLayout", {
+    Padding = UDim.new(0, 9),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+}, pageBody)
+create("UIPadding", {
+    PaddingBottom = UDim.new(0, 10),
+}, pageBody)
+
+local toastHolder = create("Frame", {
+    Name = "Notifications",
+    AnchorPoint = Vector2.new(0, 0),
+    Position = UDim2.new(0, 14, 0, 14),
+    Size = UDim2.fromOffset(270, 250),
+    BackgroundTransparency = 1,
+}, gui)
+create("UIListLayout", {
+    Padding = UDim.new(0, 7),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+}, toastHolder)
+
+local history = {}
+local function notify(message)
+    table.insert(history, os.date("%H:%M:%S") .. "  " .. message)
+    if #history > 30 then table.remove(history, 1) end
+
+    local toast = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundColor3 = COLORS.panel2,
+        BackgroundTransparency = 0.05,
+        BorderSizePixel = 0,
+    }, toastHolder)
+    corner(toast, 10)
+    stroke(toast, settings.accent, 0.5)
+    create("Frame", {
+        Size = UDim2.new(0, 3, 1, -14),
+        Position = UDim2.fromOffset(8, 7),
+        BackgroundColor3 = settings.accent,
+        BorderSizePixel = 0,
+    }, toast)
+    create("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(20, 0),
+        Size = UDim2.new(1, -28, 1, 0),
+        Font = Enum.Font.GothamMedium,
+        Text = message,
+        TextColor3 = COLORS.text,
+        TextSize = 11,
+        TextWrapped = true,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, toast)
+    toast.Position = UDim2.fromOffset(-20, 0)
+    tween(toast, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+        Position = UDim2.fromOffset(0, 0)
+    })
+    task.delay(3, function()
+        if toast.Parent then
+            tween(toast, TweenInfo.new(0.2), {BackgroundTransparency = 1})
+            task.wait(0.22)
+            toast:Destroy()
+        end
+    end)
+end
+
+local function clearPage()
+    for _, child in ipairs(pageBody:GetChildren()) do
+        if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
+            child:Destroy()
+        end
+    end
+end
+
+local function section(text)
+    local label = create("TextLabel", {
+        Size = UDim2.new(1, -4, 0, 25),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        Text = text,
+        TextColor3 = settings.accent,
+        TextSize = 12,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, pageBody)
+    return label
+end
+
+local function card(height)
+    local f = create("Frame", {
+        Size = UDim2.new(1, -4, 0, height or 48),
+        BackgroundColor3 = COLORS.panel2,
+        BorderSizePixel = 0,
+    }, pageBody)
+    corner(f, 9)
+    return f
+end
+
+local function label(text, parent, size)
+    return create("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(12, 0),
+        Size = UDim2.new(1, -24, 1, 0),
+        Font = Enum.Font.GothamMedium,
+        Text = text,
+        TextColor3 = COLORS.text,
+        TextSize = size or 11,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, parent)
+end
+
+local function button(text, callback, parent)
+    local b = create("TextButton", {
+        Size = UDim2.new(1, -4, 0, 40),
+        BackgroundColor3 = COLORS.panel2,
+        BorderSizePixel = 0,
+        AutoButtonColor = false,
+        Font = Enum.Font.GothamMedium,
+        Text = text,
+        TextColor3 = COLORS.text,
+        TextSize = 11,
+    }, parent or pageBody)
+    corner(b, 9)
+    stroke(b, settings.accent, 0.72)
+    b.MouseEnter:Connect(function()
+        tween(b, TweenInfo.new(0.12), {BackgroundColor3 = COLORS.accent2})
+    end)
+    b.MouseLeave:Connect(function()
+        tween(b, TweenInfo.new(0.12), {BackgroundColor3 = COLORS.panel2})
+    end)
+    b.Activated:Connect(callback)
+    return b
+end
+
+local function toggleRow(text, initial, callback)
+    local f = card(48)
+    label(text, f)
+    local on = initial
+    local t = create("TextButton", {
+        Size = UDim2.fromOffset(46, 24),
+        Position = UDim2.new(1, -58, 0.5, -12),
+        BackgroundColor3 = on and settings.accent or Color3.fromRGB(65, 75, 95),
+        Text = "",
+        AutoButtonColor = false,
+    }, f)
+    corner(t, 12)
+    local knob = create("Frame", {
+        Size = UDim2.fromOffset(18, 18),
+        Position = on and UDim2.new(1, -21, 0.5, -9) or UDim2.fromOffset(3, 3),
+        BackgroundColor3 = Color3.new(1, 1, 1),
+        BorderSizePixel = 0,
+    }, t)
+    corner(knob, 9)
+    t.Activated:Connect(function()
+        on = not on
+        tween(t, TweenInfo.new(0.15), {BackgroundColor3 = on and settings.accent or Color3.fromRGB(65, 75, 95)})
+        tween(knob, TweenInfo.new(0.15), {
+            Position = on and UDim2.new(1, -21, 0.5, -9) or UDim2.fromOffset(3, 3)
+        })
+        if callback then callback(on) end
+    end)
+end
+
+local function sliderRow(text, min, max, initial, callback)
+    local f = card(66)
+    create("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(12, 5),
+        Size = UDim2.new(1, -24, 0, 20),
+        Font = Enum.Font.GothamMedium,
+        Text = text .. ": " .. tostring(initial),
+        TextColor3 = COLORS.text,
+        TextSize = 11,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, f)
+    local bar = create("Frame", {
+        Position = UDim2.fromOffset(12, 39),
+        Size = UDim2.new(1, -24, 0, 7),
+        BackgroundColor3 = Color3.fromRGB(55, 68, 90),
+        BorderSizePixel = 0,
+    }, f)
+    corner(bar, 5)
+    local fill = create("Frame", {
+        Size = UDim2.new((initial-min)/(max-min), 0, 1, 0),
+        BackgroundColor3 = settings.accent,
+        BorderSizePixel = 0,
+    }, bar)
+    corner(fill, 5)
+    local knob = create("TextButton", {
+        Size = UDim2.fromOffset(15, 15),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new((initial-min)/(max-min), 0, 0.5, 0),
+        BackgroundColor3 = Color3.new(1,1,1),
+        Text = "",
+        AutoButtonColor = false,
+    }, bar)
+    corner(knob, 8)
+    local dragging = false
+    local function update(x)
+        local ratio = math.clamp((x - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
+        local value = math.floor(min + (max-min)*ratio + 0.5)
+        fill.Size = UDim2.new(ratio, 0, 1, 0)
+        knob.Position = UDim2.new(ratio, 0, 0.5, 0)
+        f:FindFirstChildOfClass("TextLabel").Text = text .. ": " .. tostring(value)
+        if callback then callback(value) end
+    end
+    knob.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            update(input.Position.X)
+        end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+local function textBoxRow(text, placeholder, callback)
+    local f = card(52)
+    label(text, f)
+    local box = create("TextBox", {
+        Size = UDim2.fromOffset(145, 30),
+        Position = UDim2.new(1, -157, 0.5, -15),
+        BackgroundColor3 = COLORS.background,
+        TextColor3 = COLORS.text,
+        PlaceholderColor3 = COLORS.muted,
+        PlaceholderText = placeholder,
+        Text = "",
+        ClearTextOnFocus = false,
+        Font = Enum.Font.Gotham,
+        TextSize = 10,
+    }, f)
+    corner(box, 7)
+    box.FocusLost:Connect(function(enter)
+        if callback then callback(box.Text, enter) end
+    end)
+end
+
+local pages = {}
+local currentPage = "Principal"
+
+local function renderPage(name)
+    currentPage = name
+    clearPage()
+    pageTitle.Text = name
+    pageDescription.Text = ({
+        Principal = "Panel de control de la interfaz.",
+        Apariencia = "Personaliza los colores y la presentacion.",
+        ["UI Editor"] = "Mueve y ajusta los componentes de esta interfaz.",
+        Configuracion = "Ajustes generales y accesos.",
+        Perfiles = "Guarda y administra perfiles de apariencia en esta sesion.",
+        Logs = "Historial de notificaciones y eventos.",
+        Informacion = "Version, compatibilidad y diagnostico.",
+    })[name] or "Herramientas de interfaz."
+
+    if name == "Principal" then
+        section("BIENVENIDO")
+        local welcome = card(76)
+        create("TextLabel", {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(14, 10),
+            Size = UDim2.new(1, -28, 0, 25),
+            Font = Enum.Font.GothamBold,
+            Text = "Pugs Op Gui V1",
+            TextColor3 = COLORS.text,
+            TextSize = 17,
+            TextXAlignment = Enum.TextXAlignment.Left,
+        }, welcome)
+        create("TextLabel", {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(14, 38),
+            Size = UDim2.new(1, -28, 0, 25),
+            Font = Enum.Font.Gotham,
+            Text = "Interfaz local • Personalizacion • UI Editor",
+            TextColor3 = COLORS.muted,
+            TextSize = 10,
+            TextXAlignment = Enum.TextXAlignment.Left,
+        }, welcome)
+        section("ACCESOS RAPIDOS")
+        button("Abrir Apariencia", function() renderPage("Apariencia") end)
+        button("Abrir UI Editor", function() renderPage("UI Editor") end)
+        button("Ver historial", function() renderPage("Logs") end)
+        button("Mostrar notificacion de prueba", function() notify("Pugs Op Gui V1 esta funcionando.") end)
+    elseif name == "Apariencia" then
+        section("COLORES PREDEFINIDOS")
+        local presets = {
+            {"Dark Blue", Color3.fromRGB(55,130,255)},
+            {"Purple", Color3.fromRGB(157,100,255)},
+            {"Red", Color3.fromRGB(235,75,90)},
+            {"Cyan", Color3.fromRGB(40,200,220)},
+            {"Green", Color3.fromRGB(55,190,130)},
+        }
+        for _, preset in ipairs(presets) do
+            button("Aplicar " .. preset[1], function()
+                settings.accent = preset[2]
+                notify("Tema " .. preset[1] .. " aplicado.")
+                renderPage("Apariencia")
+            end)
+        end
+        section("AJUSTES")
+        sliderRow("Escala de interfaz", 70, 130, math.floor(settings.scale*100), function(v)
+            settings.scale = v/100
+            scale.Scale = settings.scale
+        end)
+        sliderRow("Transparencia", 0, 35, math.floor(settings.transparency*100), function(v)
+            settings.transparency = v/100
+            main.BackgroundTransparency = settings.transparency
+        end)
+        toggleRow("Animaciones", settings.animations, function(v)
+            settings.animations = v
+        end)
+        toggleRow("Sonidos de interfaz", settings.sounds, function(v)
+            settings.sounds = v
+        end)
+        button("Restaurar tema Dark Blue", function()
+            settings.accent = COLORS.accent
+            settings.scale = 1
+            settings.transparency = 0
+            scale.Scale = 1
+            main.BackgroundTransparency = 0
+            notify("Apariencia restaurada.")
+            renderPage("Apariencia")
+        end)
+    elseif name == "UI Editor" then
+        section("EDITOR DE COMPONENTES")
+        local info = card(65)
+        label("Modo editor: selecciona y arrastra los paneles visibles. Los cambios son locales.", info, 10)
+        toggleRow("Modo mover ventana", false, function(enabled)
+            main.Active = enabled
+            main.Draggable = enabled
+            notify(enabled and "Arrastre de ventana activado." or "Arrastre de ventana desactivado.")
+        end)
+        sliderRow("Ancho de ventana", 560, 920, 760, function(v)
+            main.Size = UDim2.fromOffset(v, main.Size.Y.Offset)
+        end)
+        sliderRow("Alto de ventana", 380, 650, 500, function(v)
+            main.Size = UDim2.fromOffset(main.Size.X.Offset, v)
+        end)
+        section("COMPONENTES DISPONIBLES")
+        for _, item in ipairs({"Botones", "Toggle", "Sliders", "Dropdowns", "Labels", "TextBox", "Separadores", "Iconos"}) do
+            local c = card(38)
+            label("＋  " .. item, c, 11)
+        end
+        textBoxRow("Texto de prueba", "Escribe algo...", function(value)
+            if value ~= "" then notify("Texto recibido: " .. string.sub(value,1,30)) end
+        end)
+    elseif name == "Configuracion" then
+        section("CONTROLES")
+        toggleRow("Modo compacto", settings.compact, function(v)
+            settings.compact = v
+            sidebar.Visible = not v
+            content.Position = v and UDim2.fromOffset(12,70) or UDim2.fromOffset(198,70)
+            content.Size = v and UDim2.new(1,-24,1,-82) or UDim2.new(1,-210,1,-82)
+            notify(v and "Modo compacto activado." or "Modo compacto desactivado.")
+        end)
+        toggleRow("Animaciones", settings.animations, function(v) settings.animations = v end)
+        toggleRow("Sonidos", settings.sounds, function(v) settings.sounds = v end)
+        button("Restablecer interfaz", function()
+            settings.scale = 1
+            settings.transparency = 0
+            settings.accent = COLORS.accent
+            scale.Scale = 1
+            main.BackgroundTransparency = 0
+            main.Size = UDim2.fromOffset(760,500)
+            sidebar.Visible = true
+            content.Position = UDim2.fromOffset(198,70)
+            content.Size = UDim2.new(1,-210,1,-82)
+            settings.compact = false
+            notify("Interfaz restablecida.")
+            renderPage("Configuracion")
+        end)
+        button("Cerrar interfaz", function() gui:Destroy() end)
+    elseif name == "Perfiles" then
+        section("PERFILES LOCALES DE ESTA SESION")
+        button("Guardar perfil actual", function()
+            _G.PugsOpGuiProfile = {
+                scale = settings.scale,
+                transparency = settings.transparency,
+                accent = settings.accent,
+                animations = settings.animations,
+                sounds = settings.sounds,
+            }
+            notify("Perfil guardado durante esta sesion.")
+        end)
+        button("Cargar perfil guardado", function()
+            local p = _G.PugsOpGuiProfile
+            if not p then notify("Todavia no hay un perfil guardado.") return end
+            settings.scale = p.scale
+            settings.transparency = p.transparency
+            settings.accent = p.accent
+            settings.animations = p.animations
+            settings.sounds = p.sounds
+            scale.Scale = p.scale
+            main.BackgroundTransparency = p.transparency
+            notify("Perfil cargado.")
+            renderPage("Apariencia")
+        end)
+        local note = card(58)
+        label("Nota: el guardado persiste solo mientras esta sesion de juego siga activa.", note, 10)
+    elseif name == "Logs" then
+        section("HISTORIAL RECIENTE")
+        if #history == 0 then
+            local empty = card(45)
+            label("No hay notificaciones registradas.", empty, 10)
+        else
+            for i = #history, 1, -1 do
+                local entry = card(38)
+                label(history[i], entry, 9)
+            end
+        end
+        button("Limpiar historial", function()
+            table.clear(history)
+            notify("Historial limpiado.")
+            renderPage("Logs")
+        end)
+    elseif name == "Informacion" then
+        section("INFORMACION")
+        local rows = {
+            "Nombre: Pugs Op Gui V1",
+            "Version: 1.0.0",
+            "Entorno: Roblox LocalScript",
+            "Compatibilidad: PC, movil y tablet",
+            "Atajo PC: RightShift",
+            "Ejecucion: solo cliente",
+        }
+        for _, text in ipairs(rows) do
+            local r = card(38)
+            label(text, r, 10)
+        end
+        section("DIAGNOSTICO")
+        button("Comprobar interfaz", function()
+            local ok = gui.Parent == playerGui and main.Parent == gui
+            notify(ok and "Diagnostico correcto." or "Se detecto un problema en la interfaz.")
+        end)
+        button("Reiniciar vista", function()
+            main.Visible = false
+            task.wait(0.12)
+            main.Visible = true
+            notify("Vista actualizada.")
+        end)
+    end
+end
+
+local navItems = {"Principal", "Apariencia", "UI Editor", "Configuracion", "Perfiles", "Logs", "Informacion"}
+for index, name in ipairs(navItems) do
+    local b = create("TextButton", {
+        Name = name:gsub("%s",""),
+        Size = UDim2.new(1, 0, 0, 38),
+        BackgroundColor3 = name == currentPage and COLORS.accent2 or COLORS.panel,
+        BorderSizePixel = 0,
+        AutoButtonColor = false,
+        Font = Enum.Font.GothamMedium,
+        Text = "  " .. name,
+        TextColor3 = COLORS.text,
+        TextSize = 11,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        LayoutOrder = index,
+    }, sidebar)
+    corner(b, 8)
+    b.Activated:Connect(function()
+        for _, item in ipairs(sidebar:GetChildren()) do
+            if item:IsA("TextButton") then
+                item.BackgroundColor3 = item == b and COLORS.accent2 or COLORS.panel
+            end
+        end
+        renderPage(name)
+    end)
+end
+
+local floating = create("TextButton", {
+    Name = "FloatingButton",
+    Size = UDim2.fromOffset(48,48),
+    Position = UDim2.new(0,18,0.55,0),
+    BackgroundColor3 = COLORS.accent,
+    Text = "P",
+    TextColor3 = Color3.new(1,1,1),
+    Font = Enum.Font.GothamBlack,
+    TextSize = 22,
+    AutoButtonColor = false,
+}, gui)
+corner(floating, 24)
+stroke(floating, Color3.new(1,1,1), 0.7)
+floating.Activated:Connect(function()
+    main.Visible = not main.Visible
+end)
+
+local minimized = false
+minimize.Activated:Connect(function()
+    minimized = not minimized
+    sidebar.Visible = not minimized
+    content.Visible = not minimized
+    main.Size = minimized and UDim2.fromOffset(300,58) or UDim2.fromOffset(760,500)
+    notify(minimized and "Interfaz minimizada." or "Interfaz restaurada.")
+end)
+close.Activated:Connect(function()
+    gui:Destroy()
+end)
+
+-- Arrastrar ventana desde la barra superior.
+local dragging, dragStart, startPos
+top.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if input.KeyCode == Enum.KeyCode.RightShift and gui.Parent then
+        main.Visible = not main.Visible
+    end
+end)
+
+-- Ajuste inicial para pantallas pequeñas.
+local function adaptViewport()
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    local viewport = camera.ViewportSize
+    if viewport.X < 800 then
+        main.Size = UDim2.new(0.94, 0, 0.78, 0)
+        main.Position = UDim2.new(0.03, 0, 0.11, 0)
+        sidebar.Size = UDim2.new(0, 130, 1, -82)
+        content.Position = UDim2.fromOffset(142,70)
+        content.Size = UDim2.new(1,-154,1,-82)
+    end
+end
+adaptViewport()
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(adaptViewport)
+end
+
+renderPage("Principal")
+notify("Pugs Op Gui V1 iniciado correctamente.")
+
+print("[Pugs Op Gui V1] Loaded. RightShift abre/cierra la interfaz.")
